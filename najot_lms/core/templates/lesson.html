@@ -1,0 +1,473 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ lesson.title }} - Najot LMS</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.css">
+    <style>
+        .sidebar-user {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid hsl(var(--border));
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, hsl(16 85% 61%), hsl(38 92% 50%));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: hsl(var(--foreground));
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .user-streak {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: hsl(var(--muted-foreground));
+        }
+        
+        .sidebar-logout {
+            padding: 0.75rem;
+            border-top: 1px solid hsl(var(--border));
+        }
+        
+        .logout-btn {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 0.75rem;
+            border-radius: var(--radius);
+            background: none;
+            border: none;
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        
+        .logout-btn:hover {
+            color: hsl(var(--destructive));
+            background-color: hsl(var(--destructive) / 0.1);
+        }
+        
+        .lesson-header {
+            margin-bottom: 2rem;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+            margin-bottom: 1rem;
+        }
+        
+        .breadcrumb a {
+            color: hsl(var(--primary));
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        
+        .breadcrumb span {
+            color: hsl(var(--muted-foreground));
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: var(--radius);
+            background-color: hsl(var(--secondary));
+            margin-bottom: 2rem;
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .video-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+            color: hsl(var(--muted-foreground));
+        }
+        
+        .task-card {
+            border: 1px solid hsl(var(--border) / 0.5);
+            transition: all 0.2s;
+            margin-bottom: 1rem;
+        }
+        
+        .task-card:hover {
+            border-color: hsl(var(--primary) / 0.3);
+            box-shadow: 0 4px 12px hsl(222 47% 11% / 0.1);
+        }
+        
+        .task-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        
+        .task-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 9999px;
+            border: 1px solid;
+        }
+        
+        .task-status-badge.pending {
+            background-color: hsl(var(--warning) / 0.1);
+            color: hsl(var(--warning));
+            border-color: hsl(var(--warning) / 0.2);
+        }
+        
+        .task-status-badge.completed {
+            background-color: hsl(var(--success) / 0.1);
+            color: hsl(var(--success));
+            border-color: hsl(var(--success) / 0.2);
+        }
+        
+        .task-status-badge.rejected {
+            background-color: hsl(var(--destructive) / 0.1);
+            color: hsl(var(--destructive));
+            border-color: hsl(var(--destructive) / 0.2);
+        }
+        
+        .task-status-badge.not-started {
+            background-color: hsl(var(--muted) / 0.5);
+            color: hsl(var(--muted-foreground));
+            border-color: hsl(var(--border));
+        }
+        
+        .lesson-completed-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: linear-gradient(135deg, hsl(var(--success)), hsl(142 71% 45%));
+            color: white;
+            border-radius: var(--radius);
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+        
+        .lesson-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        
+        .lesson-main {
+            min-width: 0;
+        }
+        
+        .lesson-sidebar {
+            min-width: 0;
+        }
+        
+        .lesson-info-card {
+            margin-bottom: 1.5rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .lesson-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div style="width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; border-radius: 0.75rem; background: linear-gradient(135deg, hsl(199 89% 48%), hsl(217 91% 60%));">
+                <i data-lucide="graduation-cap" style="width: 1.5rem; height: 1.5rem; color: white;"></i>
+            </div>
+            <div>
+                <h1 style="font-size: 1.125rem; font-weight: 700; color: hsl(var(--foreground)); margin: 0;">Najot LMS</h1>
+                <p style="font-size: 0.75rem; color: hsl(var(--muted-foreground)); margin: 0;">Smart Learning</p>
+            </div>
+        </div>
+        
+        <div class="sidebar-user">
+            <div class="user-avatar">{{ user.username|first|upper }}</div>
+            <div class="user-info">
+                <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="user-streak">
+                    <i data-lucide="flame" style="width: 0.75rem; height: 0.75rem; color: hsl(var(--accent));" class="animate-streak"></i>
+                    <span>{{ user.progress.streak }} day streak</span>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard' %}" class="nav-item">
+                <i data-lucide="layout-dashboard" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'assignments' %}" class="nav-item">
+                <i data-lucide="file-text" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Assignments</span>
+            </a>
+            <a href="{% url 'progress' %}" class="nav-item">
+                <i data-lucide="trending-up" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Progress</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-logout">
+            <a href="{% url 'logout' %}" class="logout-btn">
+                <i data-lucide="log-out" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Log out</span>
+            </a>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container" style="max-width: 80rem;">
+            <!-- Breadcrumb -->
+            <div class="breadcrumb">
+                <a href="{% url 'dashboard' %}">Home</a>
+                <i data-lucide="chevron-right" style="width: 1rem; height: 1rem;"></i>
+                <span>{{ lesson.course.title }}</span>
+                <i data-lucide="chevron-right" style="width: 1rem; height: 1rem;"></i>
+                <span>{{ lesson.title }}</span>
+            </div>
+            
+            <!-- Lesson Header -->
+            <div class="lesson-header">
+                <h1 style="font-size: 2rem; font-weight: 700; color: hsl(var(--foreground)); margin-bottom: 0.5rem;">{{ lesson.title }}</h1>
+                <p style="color: hsl(var(--muted-foreground)); font-size: 1rem;">Course: {{ lesson.course.title }}</p>
+            </div>
+            
+            <!-- Lesson Completed Badge -->
+            {% if is_lesson_completed %}
+                <div class="lesson-completed-badge">
+                    <i data-lucide="check-circle-2" style="width: 1.25rem; height: 1.25rem;"></i>
+                    <span>Lesson completed! All tasks are done.</span>
+                </div>
+            {% endif %}
+            
+            <!-- Lesson Content -->
+            <div class="lesson-content">
+                <!-- Main Content -->
+                <div class="lesson-main">
+                    <!-- Video Section -->
+                    <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 2rem;">
+                        <div class="video-container">
+                            {% if lesson.video_url %}
+                                <iframe id="lessonVideo" src="" allowfullscreen></iframe>
+                                <script>
+                                    (function() {
+                                        const url = "{{ lesson.video_url }}";
+                                        let embedUrl = url;
+                                        
+                                        // YouTube handling
+                                        if (url.includes('youtu.be/')) {
+                                            const videoId = url.split('youtu.be/')[1].split('?')[0];
+                                            embedUrl = `https://www.youtube.com/embed/${videoId}`;
+                                        } else if (url.includes('youtube.com/watch?v=')) {
+                                            const videoId = url.split('v=')[1].split('&')[0];
+                                            embedUrl = `https://www.youtube.com/embed/${videoId}`;
+                                        } else if (url.includes('youtube.com/embed/')) {
+                                            embedUrl = url;
+                                        } else if (url.includes('vimeo.com/')) {
+                                            const videoId = url.split('vimeo.com/')[1].split('?')[0];
+                                            embedUrl = `https://player.vimeo.com/video/${videoId}`;
+                                        }
+                                        
+                                        document.getElementById('lessonVideo').src = embedUrl;
+                                    })();
+                                </script>
+                            {% else %}
+                                <div class="video-placeholder">
+                                    <i data-lucide="video" style="width: 3rem; height: 3rem;"></i>
+                                    <p>No video added</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="card" style="margin-bottom: 2rem;">
+                        <h2 style="font-size: 1.25rem; font-weight: 600; color: hsl(var(--foreground)); margin-bottom: 1rem;">Lesson description</h2>
+                        <p style="color: hsl(var(--foreground)); line-height: 1.8; white-space: pre-wrap;">{{ lesson.description }}</p>
+                    </div>
+                    
+                    <!-- Tasks Section -->
+                    <div>
+                        <h2 style="font-size: 1.5rem; font-weight: 700; color: hsl(var(--foreground)); margin-bottom: 1.5rem;">Lesson tasks</h2>
+                        
+                        {% if tasks %}
+                            {% for task in tasks %}
+                                <div class="card task-card">
+                                    <div class="task-header">
+                                        <h3 style="font-size: 1.125rem; font-weight: 600; color: hsl(var(--foreground));">
+                                            Task {{ forloop.counter }}: {{ task.title }}
+                                        </h3>
+                                        {% if task.assignment %}
+                                            <span class="task-status-badge {{ task.assignment.status }}">
+                                                <i data-lucide="{% if task.assignment.status == 'completed' %}check-circle-2{% elif task.assignment.status == 'rejected' %}alert-circle{% else %}clock{% endif %}" style="width: 0.75rem; height: 0.75rem;"></i>
+                                                {{ task.assignment.get_status_display }}
+                                            </span>
+                                        {% else %}
+                                            <span class="task-status-badge not-started">
+                                                <i data-lucide="circle" style="width: 0.75rem; height: 0.75rem;"></i>
+                                                Not started
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <p style="color: hsl(var(--muted-foreground)); margin-bottom: 1rem; line-height: 1.6;">{{ task.description }}</p>
+                                    
+                                    <div style="display: flex; gap: 0.75rem;">
+                                        <a href="{% url 'submit_assignment' task.id %}" class="btn btn-primary" style="text-decoration: none;">
+                                            {% if task.assignment %}
+                                                <i data-lucide="edit" style="width: 1rem; height: 1rem;"></i>
+                                                Edit submission
+                                            {% else %}
+                                                <i data-lucide="send" style="width: 1rem; height: 1rem;"></i>
+                                                Start task
+                                            {% endif %}
+                                        </a>
+                                        {% if task.assignment and task.assignment.content %}
+                                            <a href="{% url 'submit_assignment' task.id %}" class="btn btn-ghost" style="text-decoration: none;">
+                                                <i data-lucide="eye" style="width: 1rem; height: 1rem;"></i>
+                                                View submission
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="card" style="text-align: center; padding: 2rem;">
+                                <i data-lucide="file-text" style="width: 3rem; height: 3rem; color: hsl(var(--muted-foreground)); margin-bottom: 1rem;"></i>
+                                <p style="color: hsl(var(--muted-foreground));">There are no tasks in this lesson yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="lesson-sidebar">
+                    <div class="card lesson-info-card">
+                        <h3 style="font-size: 1rem; font-weight: 600; color: hsl(var(--foreground)); margin-bottom: 1rem;">Lesson info</h3>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i data-lucide="book-open" style="width: 1rem; height: 1rem; color: hsl(var(--muted-foreground));"></i>
+                                <span style="font-size: 0.875rem; color: hsl(var(--muted-foreground));">Course:</span>
+                                <span style="font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground));">{{ lesson.course.title }}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i data-lucide="list" style="width: 1rem; height: 1rem; color: hsl(var(--muted-foreground));"></i>
+                                <span style="font-size: 0.875rem; color: hsl(var(--muted-foreground));">Tasks:</span>
+                                <span style="font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground));">{{ tasks|length }}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i data-lucide="check-circle-2" style="width: 1rem; height: 1rem; color: hsl(var(--success));"></i>
+                                <span style="font-size: 0.875rem; color: hsl(var(--muted-foreground));">Completed:</span>
+                                <span style="font-size: 0.875rem; font-weight: 500; color: hsl(var(--success));">
+                                    {{ completed_tasks_count }}/{{ total_tasks_count }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="font-size: 1rem; font-weight: 600; color: hsl(var(--foreground)); margin-bottom: 1rem;">Quick actions</h3>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <a href="{% url 'dashboard' %}" class="btn btn-ghost" style="text-decoration: none; justify-content: flex-start;">
+                                <i data-lucide="arrow-left" style="width: 1rem; height: 1rem;"></i>
+                                Back to courses
+                            </a>
+                            <a href="{% url 'assignments' %}" class="btn btn-ghost" style="text-decoration: none; justify-content: flex-start;">
+                                <i data-lucide="file-text" style="width: 1rem; height: 1rem;"></i>
+                                All assignments
+                            </a>
+                            <a href="{% url 'progress' %}" class="btn btn-ghost" style="text-decoration: none; justify-content: flex-start;">
+                                <i data-lucide="trending-up" style="width: 1rem; height: 1rem;"></i>
+                                My progress
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <a href="{% url 'dashboard' %}" class="mobile-nav-item">
+            <i data-lucide="layout-dashboard" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Home</span>
+        </a>
+        <a href="{% url 'assignments' %}" class="mobile-nav-item">
+            <i data-lucide="file-text" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Tasks</span>
+        </a>
+        <a href="{% url 'progress' %}" class="mobile-nav-item">
+            <i data-lucide="trending-up" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Progress</span>
+        </a>
+    </nav>
+    
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - Najot LMS</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.css">
+    <style>
+        /* Shared sidebar styles */
+        .sidebar-user {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid hsl(var(--border));
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, hsl(16 85% 61%), hsl(38 92% 50%));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: hsl(var(--foreground));
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .user-streak {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: hsl(var(--muted-foreground));
+        }
+        
+        .sidebar-logout {
+            padding: 0.75rem;
+            border-top: 1px solid hsl(var(--border));
+        }
+        
+        .logout-btn {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 0.75rem;
+            border-radius: var(--radius);
+            background: none;
+            border: none;
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .logout-btn:hover {
+            color: hsl(var(--destructive));
+            background-color: hsl(var(--destructive) / 0.1);
+        }
+        
+        .unread-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            background-color: hsl(var(--primary) / 0.1);
+        }
+        
+        .unread-badge-text {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: hsl(var(--primary));
+        }
+        
+        .message-card {
+            border: 1px solid hsl(var(--border) / 0.5);
+            transition: all 0.2s;
+        }
+        
+        .message-card.unread {
+            border-color: hsl(var(--primary) / 0.3);
+            background-color: hsl(var(--primary) / 0.05);
+            box-shadow: 0 4px 6px -1px hsl(222 47% 11% / 0.1);
+        }
+        
+        .message-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .message-avatar {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .message-avatar.read {
+            background-color: hsl(var(--secondary));
+        }
+        
+        .message-avatar.unread {
+            background: linear-gradient(135deg, hsl(199 89% 48%), hsl(217 91% 60%));
+        }
+        
+        .message-body {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .message-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .message-mentor {
+            font-weight: 600;
+            color: hsl(var(--foreground));
+        }
+        
+        .message-date {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+        }
+        
+        .message-text {
+            color: hsl(var(--foreground));
+            line-height: 1.6;
+        }
+        
+        .unread-indicator {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 9999px;
+            background-color: hsl(var(--primary));
+            flex-shrink: 0;
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        .mark-read-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: none;
+            border: none;
+            color: hsl(var(--primary));
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius);
+            transition: all 0.2s;
+        }
+        
+        .mark-read-btn:hover {
+            background-color: hsl(var(--primary) / 0.1);
+        }
+        
+        .help-card {
+            border: 2px dashed hsl(var(--border));
+            background-color: hsl(var(--secondary) / 0.3);
+            text-align: center;
+        }
+        
+        .help-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            margin: 0 auto 0.75rem;
+            color: hsl(var(--muted-foreground));
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .empty-icon {
+            width: 3rem;
+            height: 3rem;
+            margin: 0 auto 1rem;
+            color: hsl(var(--muted-foreground) / 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div style="width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; border-radius: 0.75rem; background: linear-gradient(135deg, hsl(199 89% 48%), hsl(217 91% 60%));">
+                <i data-lucide="graduation-cap" style="width: 1.5rem; height: 1.5rem; color: white;"></i>
+            </div>
+            <div>
+                <h1 style="font-size: 1.125rem; font-weight: 700; color: hsl(var(--foreground)); margin: 0;">Najot LMS</h1>
+                <p style="font-size: 0.75rem; color: hsl(var(--muted-foreground)); margin: 0;">Smart Learning</p>
+            </div>
+        </div>
+        
+        <div class="sidebar-user">
+            <div class="user-avatar">S</div>
+            <div class="user-info">
+                <div class="user-name">Student User</div>
+                <div class="user-streak">
+                    <i data-lucide="flame" style="width: 0.75rem; height: 0.75rem; color: hsl(var(--accent));" class="animate-streak"></i>
+                    <span>7 day streak</span>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <i data-lucide="layout-dashboard" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="courses.html" class="nav-item">
+                <i data-lucide="book-open" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Courses</span>
+            </a>
+            <a href="assignments.html" class="nav-item">
+                <i data-lucide="file-text" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Assignments</span>
+            </a>
+            <a href="feedback.html" class="nav-item active">
+                <i data-lucide="message-square" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Feedback</span>
+            </a>
+            <a href="progress.html" class="nav-item">
+                <i data-lucide="trending-up" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Progress</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-logout">
+            <button class="logout-btn" onclick="window.location.href='login.html'">
+                <i data-lucide="log-out" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Log out</span>
+            </button>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container" style="max-width: 80rem;">
+            <!-- Page Header -->
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h1 style="font-size: 1.875rem; font-weight: 700; color: hsl(var(--foreground)); margin-bottom: 0.25rem;">Mentor Feedback</h1>
+                    <p style="color: hsl(var(--muted-foreground));">Messages and notes from your mentors</p>
+                </div>
+                <div class="unread-badge">
+                    <i data-lucide="message-circle" style="width: 1rem; height: 1rem; color: hsl(var(--primary));"></i>
+                    <span class="unread-badge-text">2 new</span>
+                </div>
+            </div>
+            
+            <!-- Messages List -->
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem;">
+                <!-- Message 1 - Unread -->
+                <div class="card message-card unread">
+                    <div class="message-content">
+                        <div class="message-avatar unread">
+                            <i data-lucide="user" style="width: 1.5rem; height: 1.5rem; color: white;"></i>
+                        </div>
+                        <div class="message-body">
+                            <div class="message-header">
+                                <div>
+                                    <h3 class="message-mentor">John Doe</h3>
+                                    <p class="message-date">Mon, Dec 9</p>
+                                </div>
+                                <div class="unread-indicator"></div>
+                            </div>
+                            <p class="message-text">Great work on the last assignment! Your React components are well-structured and follow best practices. Keep up the excellent work!</p>
+                            <button class="mark-read-btn" onclick="this.closest('.message-card').classList.remove('unread'); this.remove();">
+                                <i data-lucide="check" style="width: 1rem; height: 1rem;"></i>
+                                Mark as read
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Message 2 - Unread -->
+                <div class="card message-card unread">
+                    <div class="message-content">
+                        <div class="message-avatar unread">
+                            <i data-lucide="user" style="width: 1.5rem; height: 1.5rem; color: white;"></i>
+                        </div>
+                        <div class="message-body">
+                            <div class="message-header">
+                                <div>
+                                    <h3 class="message-mentor">Sarah Johnson</h3>
+                                    <p class="message-date">Fri, Dec 6</p>
+                                </div>
+                                <div class="unread-indicator"></div>
+                            </div>
+                            <p class="message-text">I noticed you've been making great progress in the UI/UX Design course. Your design concepts are creative and user-focused. Well done!</p>
+                            <button class="mark-read-btn" onclick="this.closest('.message-card').classList.remove('unread'); this.remove();">
+                                <i data-lucide="check" style="width: 1rem; height: 1rem;"></i>
+                                Mark as read
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Message 3 - Read -->
+                <div class="card message-card">
+                    <div class="message-content">
+                        <div class="message-avatar read">
+                            <i data-lucide="user" style="width: 1.5rem; height: 1.5rem; color: hsl(var(--muted-foreground));"></i>
+                        </div>
+                        <div class="message-body">
+                            <div class="message-header">
+                                <div>
+                                    <h3 class="message-mentor">Mike Wilson</h3>
+                                    <p class="message-date">Wed, Dec 4</p>
+                                </div>
+                            </div>
+                            <p class="message-text">Your backend project shows good understanding of RESTful API design. Consider adding error handling for edge cases in your next assignment.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Message 4 - Read -->
+                <div class="card message-card">
+                    <div class="message-content">
+                        <div class="message-avatar read">
+                            <i data-lucide="user" style="width: 1.5rem; height: 1.5rem; color: hsl(var(--muted-foreground));"></i>
+                        </div>
+                        <div class="message-body">
+                            <div class="message-header">
+                                <div>
+                                    <h3 class="message-mentor">Jane Doe</h3>
+                                    <p class="message-date">Mon, Dec 2</p>
+                                </div>
+                            </div>
+                            <p class="message-text">Excellent progress on the Node.js course! Your code is clean and well-documented. Keep practicing and you'll master backend development in no time.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Help Card -->
+            <div class="card help-card">
+                <i data-lucide="message-circle" class="help-icon"></i>
+                <h3 style="font-weight: 600; color: hsl(var(--foreground)); margin-bottom: 0.25rem;">Need help?</h3>
+                <p style="font-size: 0.875rem; color: hsl(var(--muted-foreground)); margin: 0;">
+                    Contact your mentor through the Najot Ta'lim platform or during office hours.
+                </p>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <a href="dashboard.html" class="mobile-nav-item">
+            <i data-lucide="layout-dashboard" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Home</span>
+        </a>
+        <a href="courses.html" class="mobile-nav-item">
+            <i data-lucide="book-open" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Courses</span>
+        </a>
+        <a href="assignments.html" class="mobile-nav-item">
+            <i data-lucide="file-text" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Tasks</span>
+        </a>
+        <a href="feedback.html" class="mobile-nav-item active">
+            <i data-lucide="message-square" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Feedback</span>
+        </a>
+        <a href="progress.html" class="mobile-nav-item">
+            <i data-lucide="trending-up" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Progress</span>
+        </a>
+    </nav>
+    
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
+

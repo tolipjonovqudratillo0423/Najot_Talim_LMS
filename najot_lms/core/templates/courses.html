@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses - Najot LMS</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.css">
+    <style>
+        /* Include all styles from dashboard.html */
+        .sidebar-user {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid hsl(var(--border));
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .user-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, hsl(16 85% 61%), hsl(38 92% 50%));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: hsl(var(--foreground));
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .user-streak {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: hsl(var(--muted-foreground));
+        }
+        
+        .sidebar-logout {
+            padding: 0.75rem;
+            border-top: 1px solid hsl(var(--border));
+        }
+        
+        .logout-btn {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 0.75rem;
+            border-radius: var(--radius);
+            background: none;
+            border: none;
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .logout-btn:hover {
+            color: hsl(var(--destructive));
+            background-color: hsl(var(--destructive) / 0.1);
+        }
+        
+        .course-card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid hsl(var(--border) / 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .course-card:hover {
+            border-color: hsl(var(--primary) / 0.3);
+            box-shadow: 0 10px 15px -3px hsl(222 47% 11% / 0.1);
+        }
+        
+        .course-color-bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0.25rem;
+            transition: width 0.3s;
+        }
+        
+        .course-card:hover .course-color-bar {
+            width: 0.375rem;
+        }
+        
+        .course-color-bar.frontend {
+            background-color: hsl(var(--frontend));
+        }
+        
+        .course-color-bar.backend {
+            background-color: hsl(var(--backend));
+        }
+        
+        .course-color-bar.design {
+            background-color: hsl(var(--design));
+        }
+        
+        .course-color-bar.data {
+            background-color: hsl(var(--data));
+        }
+        
+        .course-card-content {
+            padding: 1.25rem;
+            padding-left: 1.5rem;
+        }
+        
+        .course-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        
+        .course-title-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .course-emoji {
+            font-size: 1.5rem;
+        }
+        
+        .course-title {
+            font-weight: 600;
+            color: hsl(var(--foreground));
+            transition: color 0.2s;
+        }
+        
+        .course-card:hover .course-title {
+            color: hsl(var(--primary));
+        }
+        
+        .course-instructor {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+        }
+        
+        .course-description {
+            font-size: 0.875rem;
+            color: hsl(var(--muted-foreground));
+            margin-top: 0.75rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .course-progress {
+            margin-top: 1rem;
+        }
+        
+        .course-progress-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .course-progress-percent {
+            font-weight: 600;
+        }
+        
+        .course-progress-percent.frontend {
+            color: hsl(var(--frontend));
+        }
+        
+        .course-progress-percent.backend {
+            color: hsl(var(--backend));
+        }
+        
+        .course-progress-percent.design {
+            color: hsl(var(--design));
+        }
+        
+        .course-progress-percent.data {
+            color: hsl(var(--data));
+        }
+        
+        .courses-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        @media (min-width: 640px) {
+            .courses-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .courses-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div style="width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; border-radius: 0.75rem; background: linear-gradient(135deg, hsl(199 89% 48%), hsl(217 91% 60%));">
+                <i data-lucide="graduation-cap" style="width: 1.5rem; height: 1.5rem; color: white;"></i>
+            </div>
+            <div>
+                <h1 style="font-size: 1.125rem; font-weight: 700; color: hsl(var(--foreground)); margin: 0;">Najot LMS</h1>
+                <p style="font-size: 0.75rem; color: hsl(var(--muted-foreground)); margin: 0;">Smart Learning</p>
+            </div>
+        </div>
+        
+        <div class="sidebar-user">
+            <div class="user-avatar">S</div>
+            <div class="user-info">
+                <div class="user-name">Student User</div>
+                <div class="user-streak">
+                    <i data-lucide="flame" style="width: 0.75rem; height: 0.75rem; color: hsl(var(--accent));" class="animate-streak"></i>
+                    <span>7 day streak</span>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <i data-lucide="layout-dashboard" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="courses.html" class="nav-item active">
+                <i data-lucide="book-open" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Courses</span>
+            </a>
+            <a href="assignments.html" class="nav-item">
+                <i data-lucide="file-text" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Assignments</span>
+            </a>
+            <a href="feedback.html" class="nav-item">
+                <i data-lucide="message-square" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Feedback</span>
+            </a>
+            <a href="progress.html" class="nav-item">
+                <i data-lucide="trending-up" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Progress</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-logout">
+            <button class="logout-btn" onclick="window.location.href='login.html'">
+                <i data-lucide="log-out" style="width: 1.25rem; height: 1.25rem;"></i>
+                <span>Log out</span>
+            </button>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container" style="max-width: 80rem;">
+            <!-- Page Header -->
+            <div style="margin-bottom: 2rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 700; color: hsl(var(--foreground)); margin-bottom: 0.25rem;">My Courses</h1>
+                <p style="color: hsl(var(--muted-foreground));">Continue where you left off</p>
+            </div>
+            
+            <!-- Courses Grid -->
+            <div class="courses-grid">
+                <div class="card course-card" onclick="window.location.href='dashboard.html'">
+                    <div class="course-color-bar frontend"></div>
+                    <div class="course-card-content">
+                        <div class="course-header">
+                            <div class="course-title-section">
+                                <span class="course-emoji">🎨</span>
+                                <div>
+                                    <h3 class="course-title">Frontend Development</h3>
+                                    <p class="course-instructor">John Smith</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" style="width: 1.25rem; height: 1.25rem; color: hsl(var(--muted-foreground));"></i>
+                        </div>
+                        <p class="course-description">Master modern frontend technologies including React, Vue, and Angular. Build responsive and interactive user interfaces.</p>
+                        <div class="course-progress">
+                            <div class="course-progress-info">
+                                <span style="color: hsl(var(--muted-foreground));">8/12 lessons</span>
+                                <span class="course-progress-percent frontend">67%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar frontend" style="width: 67%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card course-card" onclick="window.location.href='dashboard.html'">
+                    <div class="course-color-bar backend"></div>
+                    <div class="course-card-content">
+                        <div class="course-header">
+                            <div class="course-title-section">
+                                <span class="course-emoji">⚙️</span>
+                                <div>
+                                    <h3 class="course-title">Backend Development</h3>
+                                    <p class="course-instructor">Jane Doe</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" style="width: 1.25rem; height: 1.25rem; color: hsl(var(--muted-foreground));"></i>
+                        </div>
+                        <p class="course-description">Learn Node.js, Express, and database management. Create robust server-side applications and APIs.</p>
+                        <div class="course-progress">
+                            <div class="course-progress-info">
+                                <span style="color: hsl(var(--muted-foreground));">5/10 lessons</span>
+                                <span class="course-progress-percent backend">50%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar backend" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card course-card" onclick="window.location.href='dashboard.html'">
+                    <div class="course-color-bar design"></div>
+                    <div class="course-card-content">
+                        <div class="course-header">
+                            <div class="course-title-section">
+                                <span class="course-emoji">✨</span>
+                                <div>
+                                    <h3 class="course-title">UI/UX Design</h3>
+                                    <p class="course-instructor">Sarah Johnson</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" style="width: 1.25rem; height: 1.25rem; color: hsl(var(--muted-foreground));"></i>
+                        </div>
+                        <p class="course-description">Design beautiful and user-friendly interfaces. Learn design principles, tools, and best practices.</p>
+                        <div class="course-progress">
+                            <div class="course-progress-info">
+                                <span style="color: hsl(var(--muted-foreground));">3/8 lessons</span>
+                                <span class="course-progress-percent design">38%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar design" style="width: 38%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card course-card" onclick="window.location.href='dashboard.html'">
+                    <div class="course-color-bar data"></div>
+                    <div class="course-card-content">
+                        <div class="course-header">
+                            <div class="course-title-section">
+                                <span class="course-emoji">📊</span>
+                                <div>
+                                    <h3 class="course-title">Data Science</h3>
+                                    <p class="course-instructor">Mike Wilson</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" style="width: 1.25rem; height: 1.25rem; color: hsl(var(--muted-foreground));"></i>
+                        </div>
+                        <p class="course-description">Analyze data and build machine learning models. Master Python, pandas, and scikit-learn.</p>
+                        <div class="course-progress">
+                            <div class="course-progress-info">
+                                <span style="color: hsl(var(--muted-foreground));">2/15 lessons</span>
+                                <span class="course-progress-percent data">13%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar data" style="width: 13%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <a href="dashboard.html" class="mobile-nav-item">
+            <i data-lucide="layout-dashboard" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Home</span>
+        </a>
+        <a href="courses.html" class="mobile-nav-item active">
+            <i data-lucide="book-open" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Courses</span>
+        </a>
+        <a href="assignments.html" class="mobile-nav-item">
+            <i data-lucide="file-text" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Tasks</span>
+        </a>
+        <a href="feedback.html" class="mobile-nav-item">
+            <i data-lucide="message-square" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Feedback</span>
+        </a>
+        <a href="progress.html" class="mobile-nav-item">
+            <i data-lucide="trending-up" style="width: 1.25rem; height: 1.25rem;"></i>
+            <span>Progress</span>
+        </a>
+    </nav>
+    
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,222 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Najot LMS</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .auth-left {
+            display: none;
+            width: 50%;
+            background: linear-gradient(135deg, hsl(199 89% 48%), hsl(217 91% 60%));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyIi8+PC9nPjwvZz48L3N2Zz4=");
+            opacity: 0.3;
+        }
+
+        .auth-left-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3rem;
+            color: white;
+        }
+
+        .auth-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background-color: hsl(var(--background));
+        }
+
+        .auth-form-container {
+            width: 100%;
+            max-width: 28rem;
+        }
+
+        .auth-logo-mobile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .auth-logo-mobile .logo-icon {
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, hsl(199 89% 48%), hsl(217 91% 60%));
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .error-message {
+            color: hsl(var(--destructive));
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .auth-left {
+                display: flex;
+            }
+
+            .auth-logo-mobile {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Left Panel - Branding -->
+        <div class="auth-left">
+            <div class="auth-left-content">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem;">
+                    <div style="width: 3.5rem; height: 3.5rem; display: flex; align-items: center; justify-content: center; border-radius: 1rem; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);">
+                        <i data-lucide="graduation-cap" style="width: 2rem; height: 2rem;"></i>
+                    </div>
+                    <div>
+                        <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0;">Najot LMS</h1>
+                        <p style="opacity: 0.8; font-size: 0.875rem; margin: 0;">Smart Learning Companion</p>
+                    </div>
+                </div>
+
+                <h2 style="font-size: 2.25rem; font-weight: 700; line-height: 1.2; margin-bottom: 1rem;">
+                    Create your account<br>
+                    and start learning.
+                </h2>
+                <p style="font-size: 1.125rem; opacity: 0.8; max-width: 28rem; margin-bottom: 0;">
+                    Join interactive courses, complete assignments, and track your progress in one place.
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Panel - Register Form -->
+        <div class="auth-right">
+            <div class="auth-form-container">
+                <!-- Mobile Logo -->
+                <div class="auth-logo-mobile">
+                    <div class="logo-icon">
+                        <i data-lucide="graduation-cap" style="width: 1.75rem; height: 1.75rem; color: white;"></i>
+                    </div>
+                    <h1 style="font-size: 1.25rem; font-weight: 700; color: hsl(var(--foreground));">Najot LMS</h1>
+                </div>
+
+                <div class="card" style="padding: 2rem; border: none; box-shadow: 0 10px 15px -3px hsl(222 47% 11% / 0.1);">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <h2 style="font-size: 1.5rem; font-weight: 700; color: hsl(var(--foreground)); margin-bottom: 0.25rem;">Create an account</h2>
+                        <p style="color: hsl(var(--muted-foreground));">Sign up to start your learning journey</p>
+                    </div>
+
+                    <!-- Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="error-message" style="margin-bottom: 1rem; padding: 0.75rem; background-color: hsl(var(--destructive) / 0.1); border-radius: var(--radius);">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if form.non_field_errors %}
+                        <div class="error-message" style="margin-bottom: 1rem; padding: 0.75rem; background-color: hsl(var(--destructive) / 0.1); border-radius: var(--radius);">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                        {% csrf_token %}
+
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label style="font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground));">Username</label>
+                            <input type="text" name="username" class="input input-lg" placeholder="Enter your username" required value="{% if form.username.value %}{{ form.username.value }}{% endif %}">
+                            {% if form.username.errors %}
+                                <div class="error-message">{{ form.username.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label style="font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground));">Email</label>
+                            <input type="email" name="email" class="input input-lg" placeholder="Enter your email" required value="{% if form.email.value %}{{ form.email.value }}{% endif %}">
+                            {% if form.email.errors %}
+                                <div class="error-message">{{ form.email.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;">
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <label style="font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground));">First name</label>
+                                <input type="text" name="first_name" class="input input-lg" placeholder="First name" value="{% if form.first_name.value %}{{ form.first_name.value }}{% endif %}">
+                                {% if form.first_name.errors %}
+                                    <div class="error-message">{{ form.first_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <label style="font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground));">Last name</label>
+                                <input type="text" name="last_name" class="input input-lg" placeholder="Last name" value="{% if form.last_name.value %}{{ form.last_name.value }}{% endif %}">
+                                {% if form.last_name.errors %}
+                                    <div class="error-message">{{ form.last_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label style="font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground));">Password</label>
+                            <input type="password" name="password1" class="input input-lg" placeholder="Enter your password" required>
+                            {% if form.password1.errors %}
+                                <div class="error-message">{{ form.password1.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label style="font-size: 0.875rem; font-weight: 500; color: hsl(var(--foreground));">Confirm password</label>
+                            <input type="password" name="password2" class="input input-lg" placeholder="Confirm your password" required>
+                            {% if form.password2.errors %}
+                                <div class="error-message">{{ form.password2.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg btn-full">
+                            Sign up
+                        </button>
+                    </form>
+
+                    <p style="text-align: center; font-size: 0.875rem; color: hsl(var(--muted-foreground)); margin-top: 1.5rem;">
+                        Already have an account? <a href="{% url 'login' %}" style="color: hsl(var(--primary)); text-decoration: none;">Log in</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
